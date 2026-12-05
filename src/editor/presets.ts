@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 /** "Load Preset" choices: Member A's fixtures/*.json. */
-import type { ExternalGraphInput } from '../types/graph';
+
 import { openExternalGraph, type OpenedDocument } from './session';
 
 export interface Preset {
@@ -16,5 +16,5 @@ export const presets: Preset[] = Object.entries(fixtureModules).map(([path, data
 
 export function openPreset(preset: Preset): OpenedDocument {
   // A fixture that already carries a finished layout is restored, not re-laid out.
-  return openExternalGraph(preset.data as ExternalGraphInput);
+  return openExternalGraph(JSON.stringify(preset.data));
 }

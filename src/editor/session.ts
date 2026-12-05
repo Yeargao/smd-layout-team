@@ -3,6 +3,7 @@
  * never re-laid out" is decided.
  */
 import type { ExternalGraphInput, LayoutComparison, StateMachineDocument } from '../types/graph';
+import { adaptPrettyModel } from '../model/prettyAdapter';
 import { backend } from './backend';
 
 export interface OpenedDocument {
@@ -40,7 +41,9 @@ export function openExternalGraph(raw: string | ExternalGraphInput): OpenedDocum
       notice: '這是本工具儲存的檔案，已原樣還原，沒有重新排版。',
     };
   }
-  const imported = backend.importExternalGraph(raw);
+  const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const pretty = adaptPrettyModel(parsed);
+  const imported = backend.importExternalGraph(pretty ?? raw);
   return imported.layoutApplied ? { doc: imported, comparison: null } : runAutoLayout(imported);
 }
 

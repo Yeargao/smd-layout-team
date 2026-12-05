@@ -50,6 +50,9 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
   for (const region of doc.regions) chain(region.id);
 
   const nodeChains = new Map(doc.nodes.map((node) => [node.id, chain(knownScope(node.regionId))]));
+  const compositeIds = new Set(doc.regions.filter(r => r.umlKind === 'composite').map(r => r.id));
+  for (const region of doc.regions) if (compositeIds.has(region.id)) nodeChains.set(region.id, chain(knownScope(region.parentId)));
+  const endpointKey = (id: string) => compositeIds.has(id) ? regionKey(id) : nodeKey(id);
   const edgeScopes = new Map<string, Scope>();
   const parallels = new Map<string, string[]>();
   const pairKey = (edge: TransitionEdge) => JSON.stringify([edge.source, edge.target]);
@@ -62,7 +65,7 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
     edgeScopes.set(edge.id, scope);
     const lift = (id: string, ancestors: Scope[]) => {
       const child = ancestors[ancestors.indexOf(scope) - 1];
-      return child === undefined || child === null ? nodeKey(id) : regionKey(child);
+      return child === undefined || child === null ? endpointKey(id) : regionKey(child);
     };
     levels.get(scope)!.edges.push({ ...edge, source: lift(edge.source, source), target: lift(edge.target, target) });
     const key = pairKey(edge);
@@ -97,6 +100,7 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
         feedbackLaneOffset(inner.feedback.size - 1, regionPadding, loopReaches.get(region.id) ?? 0)
           + Math.min(5, regionPadding / 2)) : regionPadding;
       const inset = settings.direction === 'LR' ? { x: regionPadding, y: crossPadding } : { x: crossPadding, y: regionPadding };
+      if (region.umlDetails?.length) inset.y = Math.max(inset.y, 40 + region.umlDetails.length * 14);
       insets.set(region.id, inset);
       level.sizes.set(regionKey(region.id), {
         width: Math.max(diameter, Math.max(1, inner.width) + 2 * inset.x),
@@ -138,12 +142,13 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
     if (feedback) reversedEdgeIds.push(edge.id);
     const guides = (layout.guides.get(edge.id) ?? []).map(({ x, y }) => ({ x: x + offset.x, y: y + offset.y }));
     const ancestors = new Set([...nodeChains.get(edge.source)!, ...nodeChains.get(edge.target)!]);
-    const source = absolute.get(nodeKey(edge.source))!;
-    const target = absolute.get(nodeKey(edge.target))!;
+    const source = absolute.get(endpointKey(edge.source))!;
+    const target = absolute.get(endpointKey(edge.target))!;
+    const insideEndpoint = (scope: Scope) => chain(scope).some(id => id === edge.source || id === edge.target);
     const blockers = [
-      ...doc.nodes.filter((node) => node.id !== edge.source && node.id !== edge.target)
+      ...doc.nodes.filter((node) => node.id !== edge.source && node.id !== edge.target && !insideEndpoint(knownScope(node.regionId)))
         .map((node) => absolute.get(nodeKey(node.id))!),
-      ...doc.regions.filter((region) => !ancestors.has(region.id)).map((region) => absolute.get(regionKey(region.id))!),
+      ...doc.regions.filter((region) => !ancestors.has(region.id) && region.id !== edge.source && region.id !== edge.target && !insideEndpoint(knownScope(region.parentId))).map((region) => absolute.get(regionKey(region.id))!),
     ];
     const geometry = { source, target, guides, blockers, bounds: { ...offset, width: layout.width, height: layout.height } };
     const lane = { feedback: feedbackLanes.get(edge.id), parallel: parallelLanes.get(edge.id)! };

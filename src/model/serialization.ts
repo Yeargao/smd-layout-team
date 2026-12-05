@@ -23,6 +23,11 @@ function parseRegionKind(value: unknown): 'composite' | 'region' | undefined {
   if (value === undefined || value === 'composite' || value === 'region') return value;
   throw new Error('Invalid UML region kind: ' + String(value));
 }
+function parseDetails(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) throw new Error('Invalid UML compartment');
+  return [...value] as string[];
+}
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -145,6 +150,7 @@ export function importExternalGraph(
       id,
       label: typeof rec.label === 'string' ? rec.label : id,
       parentId,
+      ...(rec.umlDetails === undefined ? {} : { umlDetails: parseDetails(rec.umlDetails) }),
       ...(rec.umlKind === undefined ? {} : { umlKind: parseRegionKind(rec.umlKind) }),
       x: 0,
       y: 0,
@@ -179,6 +185,7 @@ export function importExternalGraph(
     const size = umlSize(umlKind);
     return {
       id,
+      ...(rec.umlDetails === undefined ? {} : { umlDetails: parseDetails(rec.umlDetails) }),
       ...(umlKind ? { umlKind } : {}),
       label: typeof rec.label === 'string' ? rec.label : id,
       x: 0,
@@ -190,6 +197,7 @@ export function importExternalGraph(
     };
   });
 
+  const endpointIds = new Set([...nodeIds, ...regions.filter(r => r.umlKind === 'composite').map(r => r.id)]);
   const explicitEdgeIds = new Set<string>();
   for (const e of parsed.edges) {
     if (isRecord(e) && typeof e.id === 'string' && e.id) {
@@ -206,10 +214,10 @@ export function importExternalGraph(
     if (!isRecord(e) || typeof e.source !== 'string' || typeof e.target !== 'string') {
       throw new Error(`Invalid edge at index ${index}: missing source or target`);
     }
-    if (!nodeIds.has(e.source)) {
+    if (!endpointIds.has(e.source)) {
       throw new Error(`Edge at index ${index} references unknown source node: ${e.source}`);
     }
-    if (!nodeIds.has(e.target)) {
+    if (!endpointIds.has(e.target)) {
       throw new Error(`Edge at index ${index} references unknown target node: ${e.target}`);
     }
 
@@ -321,6 +329,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       id: r.id,
       label: typeof r.label === 'string' ? r.label : undefined,
       parentId,
+      ...(r.umlDetails === undefined ? {} : { umlDetails: parseDetails(r.umlDetails) }),
       ...(r.umlKind === undefined ? {} : { umlKind: parseRegionKind(r.umlKind) }),
       x: r.x,
       y: r.y,
@@ -376,6 +385,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
     const umlKind = parseUmlKind(n.umlKind);
     return {
       id: n.id,
+      ...(n.umlDetails === undefined ? {} : { umlDetails: parseDetails(n.umlDetails) }),
       ...(umlKind ? { umlKind } : {}),
       label: typeof n.label === 'string' ? n.label : undefined,
       x: n.x,
@@ -387,6 +397,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
     };
   });
 
+  const endpointIds = new Set([...nodeIds, ...regions.filter(r => r.umlKind === 'composite').map(r => r.id)]);
   const edgeIds = new Set<string>();
   const edges: TransitionEdge[] = parsed.edges.map((e, idx) => {
     if (
@@ -403,7 +414,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       throw new Error(`Duplicate edge id: ${e.id}`);
     }
     edgeIds.add(e.id);
-    if (!nodeIds.has(e.source) || !nodeIds.has(e.target)) {
+    if (!endpointIds.has(e.source) || !endpointIds.has(e.target)) {
       throw new Error(`Edge ${e.id} references unknown source/target node`);
     }
 

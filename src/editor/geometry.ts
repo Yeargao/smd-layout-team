@@ -1,4 +1,5 @@
 /** Pure drawing geometry: no React, no document mutation. */
+import { visibleEndpoints } from '../model/visibleEndpoints';
 import { umlOutlineRatio } from './umlGeometry';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode } from '../types/graph';
 
@@ -126,7 +127,7 @@ function fanOutRedirected(edges: VisibleEdge[], nodes: Map<string, VisibleNode>)
 }
 
 export function drawEdges(graph: VisibleGraph): DrawnEdge[] {
-  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const nodes = visibleEndpoints(graph);
   const laneBends = fanOutRedirected(graph.edges, nodes);
   return graph.edges.flatMap((edge) => {
     const source = nodes.get(edge.displaySource);

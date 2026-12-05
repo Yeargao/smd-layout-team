@@ -48,8 +48,8 @@ export function createState(doc: StateMachineDocument, center: Point, umlKind: U
 // A straight line would hide under an existing edge between the same two states,
 // and a self-loop would have no length, so those start out bent.
 function initialWaypoints(doc: StateMachineDocument, sourceId: string, targetId: string): Point[] {
-  const source = doc.nodes.find((node) => node.id === sourceId);
-  const target = doc.nodes.find((node) => node.id === targetId);
+  const source = doc.nodes.find((node) => node.id === sourceId) ?? doc.regions.find(r => r.id === sourceId && r.umlKind === 'composite');
+  const target = doc.nodes.find((node) => node.id === targetId) ?? doc.regions.find(r => r.id === targetId && r.umlKind === 'composite');
   if (!source || !target) return [];
   const existing = doc.edges.filter(
     (edge) =>

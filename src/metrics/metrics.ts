@@ -1,3 +1,4 @@
+import { visibleEndpoints } from '../model/visibleEndpoints';
 import { projectVisibleGraph } from '../model/visibleProjection';
 import type {
   LayoutComparison,
@@ -513,7 +514,7 @@ function nodesOverlap(a: VisibleNode, b: VisibleNode): boolean {
  */
 export function evaluateLayout(doc: StateMachineDocument): LayoutMetrics {
   const visible = projectVisibleGraph(doc);
-  const nodeMap = new Map<string, VisibleNode>(visible.nodes.map((n) => [n.id, n]));
+  const nodeMap = visibleEndpoints(visible);
 
   // 1. Node overlaps
   let nodeOverlaps = 0;

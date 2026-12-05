@@ -8,8 +8,8 @@ function spacing(value: number | undefined, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
-function measureCrossings({ nodes, edges }: StateMachineDocument) {
-  const centers = new Map(nodes.map((node) => [node.id, center(node)]));
+function measureCrossings({ nodes, edges, regions }: StateMachineDocument) {
+  const centers = new Map([...nodes, ...regions.filter(r => r.umlKind === 'composite')].map((node) => [node.id, center(node)]));
   const routes = edges.flatMap((edge) => {
     const start = centers.get(edge.source);
     const end = centers.get(edge.target);

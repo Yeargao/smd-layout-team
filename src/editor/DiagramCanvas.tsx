@@ -1,6 +1,8 @@
 /** SVG rendering of a VisibleGraph. Stateless: all behaviour comes in through `handlers`. */
 import type { MouseEvent, PointerEvent, Ref } from 'react';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode, VisibleRegion } from '../types/graph';
+import { orthogonalSeparators } from './orthogonalSeparators';
+import { compositeEndpoint } from '../model/visibleEndpoints';
 import { UmlSymbol, TransitionLabel } from './UmlSymbol';
 import { boxCenter, drawEdges, polylinePath, type Viewport } from './geometry';
 import type { Mode, Selection } from './useDiagramInteraction';
@@ -67,6 +69,7 @@ export function DiagramCanvas({
   svgRef,
 }: DiagramCanvasProps) {
   const edges = drawEdges(graph);
+  const separators = orthogonalSeparators(graph.regions);
   const selectedEdge = selection?.type === 'edge' ? edges.find((item) => item.edge.id === selection.id) : undefined;
   const showHandles = mode === 'select' && selectedEdge && !selectedEdge.edge.isRedirected;
 
@@ -98,12 +101,14 @@ export function DiagramCanvas({
               rx={10}
               strokeDasharray={region.umlKind === "composite" ? undefined : "6 4"}
             />
-            <text x={region.x + 10} y={region.y + 18}>
+            <text className={classes(region.umlKind === 'composite' && mode === 'add-transition' && 'composite-endpoint', pendingSource === region.id && 'pending-composite')} onPointerDown={region.umlKind === 'composite' && mode === 'add-transition' ? event => handlers.onNodePointerDown(event, compositeEndpoint(region)) : undefined} x={region.x + 10} y={region.y + 18}>
               {region.label ?? region.id}
             </text>
+            {region.umlDetails?.map((line,i)=><text className="region-detail" key={i} x={region.x+10} y={region.y+34+i*14}>{line}</text>)}
           </g>
         ))}
 
+        {separators.map(({id,a,b})=><line key={id} data-orthogonal-separator={id} className="orthogonal-separator" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}
         {edges.map(({ edge, points }) => {
           const selected = edge.id === selectedEdge?.edge.id;
           const path = polylinePath(points);
