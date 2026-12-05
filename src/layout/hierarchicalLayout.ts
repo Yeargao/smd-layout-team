@@ -1,3 +1,4 @@
+import { snapBoundary } from '../model/boundary';
 import type { LayoutResult, Point, RegionNode, StateMachineDocument, TransitionEdge } from '../types/graph';
 import { center, feedbackLaneOffset, routeEdge, selfLoopReach } from './edgeRouting';
 import { countRouteCrossings } from './routeCrossings';
@@ -123,6 +124,8 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
     }
   }
   flatten(null, { x: 0, y: 0 });
+  const placedRegions=doc.regions.map(r=>({...r,...absolute.get(regionKey(r.id))!}));
+  for(const n of doc.nodes){const key=nodeKey(n.id);const box=absolute.get(key)!;const snapped=snapBoundary({...n,...box},placedRegions);absolute.set(key,{...box,x:snapped.x,y:snapped.y});}
 
   const feedbackLanes = new Map<string, { index: number; count: number; loopReach: number }>();
   for (const [scope, layout] of layouts) {

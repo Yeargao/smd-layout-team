@@ -1,3 +1,4 @@
+import { boundaryOwner, snapBoundary } from './boundary';
 import type {
   Point,
   RegionNode,
@@ -96,7 +97,8 @@ export function moveNode(
   if (target) {
     target.x = x;
     target.y = y;
-    ensureEnclosingRegions(next, target.regionId, target);
+    if(boundaryOwner(target,next.regions)) Object.assign(target,snapBoundary(target,next.regions));
+    else ensureEnclosingRegions(next, target.regionId, target);
     return next;
   }
 
@@ -158,7 +160,8 @@ export function addNode(
     isUserCreated: true,
   };
   next.nodes.push(created);
-  ensureEnclosingRegions(next, created.regionId, created);
+  if(boundaryOwner(created,next.regions)) Object.assign(created,snapBoundary(created,next.regions));
+  else ensureEnclosingRegions(next, created.regionId, created);
   return next;
 }
 

@@ -3,6 +3,7 @@
  * never re-laid out" is decided.
  */
 import type { ExternalGraphInput, LayoutComparison, StateMachineDocument } from '../types/graph';
+import { openPrettyPair } from '../model/prettyLayout';
 import { adaptPrettyModel } from '../model/prettyAdapter';
 import { backend } from './backend';
 
@@ -45,6 +46,10 @@ export function openExternalGraph(raw: string | ExternalGraphInput): OpenedDocum
   const pretty = adaptPrettyModel(parsed);
   const imported = backend.importExternalGraph(pretty ?? raw);
   return imported.layoutApplied ? { doc: imported, comparison: null } : runAutoLayout(imported);
+}
+
+export function openPrettyFiles(model:string,layout:string):OpenedDocument {
+  return {doc:openPrettyPair(JSON.parse(model),JSON.parse(layout)),comparison:null,notice:'已匯入 Pretty model + layout，保留位置與轉折點，沒有重新排版。'};
 }
 
 export function openSavedDocument(raw: string): OpenedDocument {

@@ -4,6 +4,7 @@ import { DiagramCanvas } from './editor/DiagramCanvas';
 import { openPreset, presets } from './editor/presets';
 import {
   openExternalGraph,
+  openPrettyFiles,
   openSavedDocument,
   runAutoLayout,
   trackLatestRequest,
@@ -68,6 +69,15 @@ export function App() {
     );
   };
 
+  const openPair = (files: File[]) => {
+    const isLatest=startOpenRequest();
+    Promise.all(files.map(f=>f.text())).then(texts=>{if(!isLatest())return;open('匯入 Pretty 配對',()=>{
+      if(texts.length!==2)throw Error('請同時選擇 model 與 layout JSON');
+      const i=texts.findIndex(t=>{try{return typeof JSON.parse(t).modelId==='string';}catch{return false;}});
+      if(i<0)throw Error('找不到 layout JSON');return openPrettyFiles(texts[1-i],texts[i]);
+    });},e=>{if(isLatest())fail('匯入 Pretty 配對',e);});
+  };
+
   const loadPreset = (index: number) => {
     startOpenRequest(); // any file still being read is now out of date
     open('載入範例', () => openPreset(presets[index]));
@@ -106,6 +116,7 @@ export function App() {
         onUmlKindChange={editor.setUmlKind}
         onLoadPreset={loadPreset}
         onImportExternal={(file) => openFile('匯入外部 JSON', file, openExternalGraph)}
+        onImportPrettyPair={openPair}
         onSave={save}
         onLoadSaved={(file) => openFile('載入儲存檔', file, openSavedDocument)}
         onAutoLayout={() => doc && open('自動排版', () => runAutoLayout(doc))}
