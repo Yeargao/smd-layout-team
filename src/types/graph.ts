@@ -15,6 +15,7 @@ export const UML_KINDS = ['state', 'submachine', 'initial', 'final', 'choice', '
 export type UmlKind = (typeof UML_KINDS)[number];
 
 export interface StateNode {
+  umlDetails?: string[];
   umlKind?: UmlKind;
   id: string;
   label?: string;
@@ -36,6 +37,7 @@ export interface TransitionEdge {
 }
 
 export interface RegionNode {
+  umlDetails?: string[];
   umlKind?: 'composite' | 'region';
   id: string;
   label?: string;
@@ -63,6 +65,7 @@ export interface StateMachineDocument {
 
 /** Standard external input format (from upstream groups, before initial layout). */
 export interface ExternalNodeInput {
+  umlDetails?: string[];
   umlKind?: UmlKind;
   id: string;
   label?: string;
@@ -79,6 +82,7 @@ export interface ExternalEdgeInput {
 }
 
 export interface ExternalRegionInput {
+  umlDetails?: string[];
   umlKind?: 'composite' | 'region';
   id: string;
   label?: string;
@@ -96,6 +100,7 @@ export interface ExternalGraphInput {
 
 /** Visible projection types rendered by the Interactive Editor. */
 export interface VisibleNode {
+  umlDetails?: string[];
   umlKind?: UmlKind;
   id: string;
   label?: string;
@@ -125,6 +130,7 @@ export interface VisibleEdge {
 }
 
 export interface VisibleRegion {
+  umlDetails?: string[];
   umlKind?: 'composite' | 'region';
   id: string;
   label?: string;

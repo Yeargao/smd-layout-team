@@ -23,6 +23,11 @@ function parseRegionKind(value: unknown): 'composite' | 'region' | undefined {
   if (value === undefined || value === 'composite' || value === 'region') return value;
   throw new Error('Invalid UML region kind: ' + String(value));
 }
+function parseDetails(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) throw new Error('Invalid UML compartment');
+  return [...value] as string[];
+}
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -145,6 +150,7 @@ export function importExternalGraph(
       id,
       label: typeof rec.label === 'string' ? rec.label : id,
       parentId,
+      ...(rec.umlDetails === undefined ? {} : { umlDetails: parseDetails(rec.umlDetails) }),
       ...(rec.umlKind === undefined ? {} : { umlKind: parseRegionKind(rec.umlKind) }),
       x: 0,
       y: 0,
@@ -179,6 +185,7 @@ export function importExternalGraph(
     const size = umlSize(umlKind);
     return {
       id,
+      ...(rec.umlDetails === undefined ? {} : { umlDetails: parseDetails(rec.umlDetails) }),
       ...(umlKind ? { umlKind } : {}),
       label: typeof rec.label === 'string' ? rec.label : id,
       x: 0,
@@ -322,6 +329,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       id: r.id,
       label: typeof r.label === 'string' ? r.label : undefined,
       parentId,
+      ...(r.umlDetails === undefined ? {} : { umlDetails: parseDetails(r.umlDetails) }),
       ...(r.umlKind === undefined ? {} : { umlKind: parseRegionKind(r.umlKind) }),
       x: r.x,
       y: r.y,
@@ -377,6 +385,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
     const umlKind = parseUmlKind(n.umlKind);
     return {
       id: n.id,
+      ...(n.umlDetails === undefined ? {} : { umlDetails: parseDetails(n.umlDetails) }),
       ...(umlKind ? { umlKind } : {}),
       label: typeof n.label === 'string' ? n.label : undefined,
       x: n.x,

@@ -9,6 +9,7 @@ export function UmlSymbol({ node }: { node: VisibleNode }) {
   const kind = node.umlKind ?? 'state';
   const label = node.label ?? node.id;
   const ordinary = kind === 'state' || kind === 'submachine';
+  const details = ordinary ? node.umlDetails ?? [] : [];
   const cross = <path className="uml-mark" d={`M ${cx-r*.56} ${cy-r*.56} L ${cx+r*.56} ${cy+r*.56} M ${cx+r*.56} ${cy-r*.56} L ${cx-r*.56} ${cy+r*.56}`} />;
   return <>
     {ordinary ? <rect className="uml-shape" x={x} y={y} width={w} height={h} rx={Math.min(8,h/3)} /> :
@@ -18,7 +19,8 @@ export function UmlSymbol({ node }: { node: VisibleNode }) {
       kind === 'final' ? <><circle className="uml-shape" cx={cx} cy={cy} r={r*.96} /><circle className="uml-solid" cx={cx} cy={cy} r={r*.62} /></> :
       kind === 'terminate' ? <><rect className="uml-hit" x={x} y={y} width={w} height={h} />{cross}</> :
       <><circle className="uml-shape" cx={cx} cy={cy} r={r} />{kind === 'exitPoint' && cross}{(kind === 'shallowHistory' || kind === 'deepHistory') && <text x={cx} y={cy}>{kind === 'deepHistory' ? 'H*' : 'H'}</text>}</>}
-    {label && <text className={ordinary ? undefined : 'uml-caption'} x={cx} y={ordinary ? cy : y+h+12}>{label}</text>}
+    {label && <text className={ordinary ? undefined : 'uml-caption'} x={cx} y={ordinary ? details.length ? y+14 : cy : y+h+12}>{label}</text>}
+    {details.length > 0 && <><line className="uml-mark" x1={x} y1={y+26} x2={x+w} y2={y+26} />{details.map((line,i)=><text className="uml-detail" key={i} x={x+8} y={y+40+i*15}>{line}</text>)}</>}
     {kind === 'submachine' && <g className="uml-mark"><rect x={x+w-26} y={y+h-15} width={9} height={6} rx={2} /><rect x={x+w-13} y={y+h-15} width={9} height={6} rx={2} /><path d={`M ${x+w-17} ${y+h-12} h 4`} /></g>}
   </>;
 }
