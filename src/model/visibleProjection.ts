@@ -82,6 +82,7 @@ export function projectVisibleGraph(doc: StateMachineDocument): VisibleGraph {
         id: region.id,
         label: region.label,
         parentId: region.parentId,
+        ...(region.umlKind ? { umlKind: region.umlKind } : {}),
         x: region.x,
         y: region.y,
         width: region.width,

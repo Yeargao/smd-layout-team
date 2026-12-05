@@ -13,5 +13,5 @@ export function umlOutlineRatio(node: VisibleNode, dx: number, dy: number): numb
   const kind = node.umlKind ?? 'state';
   if (kind === 'choice') return 1 / (Math.abs(dx) / w + Math.abs(dy) / h);
   if (kind === 'state' || kind === 'submachine' || kind === 'fork' || kind === 'join') return Math.min(w / Math.abs(dx), h / Math.abs(dy));
-  return Math.min(w, h) / Math.hypot(dx, dy);
+  return Math.min(w, h) * (kind === 'final' ? .96 : 1) / Math.hypot(dx, dy);
 }

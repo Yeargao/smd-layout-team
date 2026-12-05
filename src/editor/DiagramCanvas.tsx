@@ -45,7 +45,7 @@ function ArrowHead({ id }: { id: string }) {
     <marker
       id={id}
       viewBox="0 0 10 10"
-      refX="10"
+      refX="9"
       refY="5"
       markerWidth="10"
       markerHeight="10"
@@ -85,7 +85,8 @@ export function DiagramCanvas({
         {outermostFirst(graph.regions).map((region) => (
           <g
             key={region.id}
-            className="region"
+            className={classes("region", region.umlKind === "composite" && "composite-region")}
+            data-kind={region.umlKind ?? "region"}
             data-region-id={region.id}
             onContextMenu={(event) => handlers.onRegionContextMenu(event, region.id)}
           >
@@ -95,7 +96,7 @@ export function DiagramCanvas({
               width={region.width}
               height={region.height}
               rx={10}
-              strokeDasharray="6 4"
+              strokeDasharray={region.umlKind === "composite" ? undefined : "6 4"}
             />
             <text x={region.x + 10} y={region.y + 18}>
               {region.label ?? region.id}

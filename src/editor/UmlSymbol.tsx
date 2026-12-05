@@ -19,7 +19,7 @@ export function UmlSymbol({ node }: { node: VisibleNode }) {
       kind === 'terminate' ? <><rect className="uml-hit" x={x} y={y} width={w} height={h} />{cross}</> :
       <><circle className="uml-shape" cx={cx} cy={cy} r={r} />{kind === 'exitPoint' && cross}{(kind === 'shallowHistory' || kind === 'deepHistory') && <text x={cx} y={cy}>{kind === 'deepHistory' ? 'H*' : 'H'}</text>}</>}
     {label && <text className={ordinary ? undefined : 'uml-caption'} x={cx} y={ordinary ? cy : y+h+12}>{label}</text>}
-    {kind === 'submachine' && <path className="uml-mark" d={`M ${x+w-20} ${y+h-9} h 10 m -5 -5 v 10`} />}
+    {kind === 'submachine' && <g className="uml-mark"><rect x={x+w-26} y={y+h-15} width={9} height={6} rx={2} /><rect x={x+w-13} y={y+h-15} width={9} height={6} rx={2} /><path d={`M ${x+w-17} ${y+h-12} h 4`} /></g>}
   </>;
 }
 export function TransitionLabel({ points, label }: { points: Point[]; label: string }) {

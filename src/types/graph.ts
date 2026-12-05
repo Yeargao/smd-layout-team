@@ -36,6 +36,7 @@ export interface TransitionEdge {
 }
 
 export interface RegionNode {
+  umlKind?: 'composite' | 'region';
   id: string;
   label?: string;
   parentId: string | null;
@@ -78,6 +79,7 @@ export interface ExternalEdgeInput {
 }
 
 export interface ExternalRegionInput {
+  umlKind?: 'composite' | 'region';
   id: string;
   label?: string;
   parent?: string | null;
@@ -123,6 +125,7 @@ export interface VisibleEdge {
 }
 
 export interface VisibleRegion {
+  umlKind?: 'composite' | 'region';
   id: string;
   label?: string;
   parentId: string | null;

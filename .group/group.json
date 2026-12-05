@@ -6,8 +6,13 @@
   "remote": "origin",
   "validation_commands": [
     [
-      "node",
-      "--test"
+      "npm",
+      "run",
+      "build"
+    ],
+    [
+      "npm",
+      "test"
     ]
   ]
 }

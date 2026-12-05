@@ -19,6 +19,10 @@ function parseUmlKind(value: unknown): UmlKind | undefined {
   return value as UmlKind;
 }
 
+function parseRegionKind(value: unknown): 'composite' | 'region' | undefined {
+  if (value === undefined || value === 'composite' || value === 'region') return value;
+  throw new Error('Invalid UML region kind: ' + String(value));
+}
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -141,6 +145,7 @@ export function importExternalGraph(
       id,
       label: typeof rec.label === 'string' ? rec.label : id,
       parentId,
+      ...(rec.umlKind === undefined ? {} : { umlKind: parseRegionKind(rec.umlKind) }),
       x: 0,
       y: 0,
       width: 0,
@@ -316,6 +321,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       id: r.id,
       label: typeof r.label === 'string' ? r.label : undefined,
       parentId,
+      ...(r.umlKind === undefined ? {} : { umlKind: parseRegionKind(r.umlKind) }),
       x: r.x,
       y: r.y,
       width: r.width,
