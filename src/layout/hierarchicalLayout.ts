@@ -100,6 +100,7 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
         feedbackLaneOffset(inner.feedback.size - 1, regionPadding, loopReaches.get(region.id) ?? 0)
           + Math.min(5, regionPadding / 2)) : regionPadding;
       const inset = settings.direction === 'LR' ? { x: regionPadding, y: crossPadding } : { x: crossPadding, y: regionPadding };
+      if (region.umlDetails?.length) inset.y = Math.max(inset.y, 40 + region.umlDetails.length * 14);
       insets.set(region.id, inset);
       level.sizes.set(regionKey(region.id), {
         width: Math.max(diameter, Math.max(1, inner.width) + 2 * inset.x),

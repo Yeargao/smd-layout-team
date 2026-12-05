@@ -101,7 +101,7 @@ export function DiagramCanvas({
               rx={10}
               strokeDasharray={region.umlKind === "composite" ? undefined : "6 4"}
             />
-            <text className={region.umlKind === 'composite' && mode === 'add-transition' ? 'composite-endpoint' : undefined} onPointerDown={region.umlKind === 'composite' && mode === 'add-transition' ? event => handlers.onNodePointerDown(event, compositeEndpoint(region)) : undefined} x={region.x + 10} y={region.y + 18}>
+            <text className={classes(region.umlKind === 'composite' && mode === 'add-transition' && 'composite-endpoint', pendingSource === region.id && 'pending-composite')} onPointerDown={region.umlKind === 'composite' && mode === 'add-transition' ? event => handlers.onNodePointerDown(event, compositeEndpoint(region)) : undefined} x={region.x + 10} y={region.y + 18}>
               {region.label ?? region.id}
             </text>
             {region.umlDetails?.map((line,i)=><text className="region-detail" key={i} x={region.x+10} y={region.y+34+i*14}>{line}</text>)}

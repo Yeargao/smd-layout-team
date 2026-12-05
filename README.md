@@ -10,3 +10,5 @@ npm run dev
 Select `uml-symbols.json` and Load Preset. Choose a UML node type, then 新增狀態節點, then click the canvas. Use existing transition, drag, waypoint, region context-menu, save/load and auto-layout controls. Save JSON preserves optional UML kinds. Run `npm run build` and `npm test`.
 
 Stage 2 requires the actual JK and QT repositories and coordination. It is not yet implemented.
+
+Native Pretty model files (`schemaVersion: 0.1.0-draft`) can be imported using Import External JSON. The original Pretty layout file is not imported: M computes the initial layout, then Save JSON preserves it. Click a composite header in Add Transition mode to use its actual ID as an endpoint. Real upstream examples are in `fixtures/pretty/`.

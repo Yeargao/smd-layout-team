@@ -17,13 +17,14 @@ function cloneDocument(doc: StateMachineDocument): StateMachineDocument {
   return {
     schemaVersion: doc.schemaVersion,
     layoutApplied: doc.layoutApplied,
-    nodes: doc.nodes.map((n) => ({ ...n })),
+    nodes: doc.nodes.map((n) => ({ ...n, ...(n.umlDetails ? {umlDetails:[...n.umlDetails]} : {}) })),
     edges: doc.edges.map((e) => ({
       ...e,
       waypoints: e.waypoints.map(clonePoint),
     })),
     regions: doc.regions.map((r) => ({
       ...r,
+      ...(r.umlDetails ? {umlDetails:[...r.umlDetails]} : {}),
       collapsedPosition: r.collapsedPosition ? clonePoint(r.collapsedPosition) : undefined,
     })),
     metadata: doc.metadata ? { ...doc.metadata } : undefined,
