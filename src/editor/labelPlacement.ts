@@ -3,7 +3,7 @@ import type { Box,DrawnEdge } from './geometry';
 const overlaps=(a:Box,b:Box)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
 /** Deterministic, bounded search across route segments and both sides. */
 export function placeTransitionLabels(graph:VisibleGraph,edges:DrawnEdge[]):Map<string,Point>{
- const occupied:Box[]=[...graph.nodes,...graph.regions.flatMap(r=>[{x:r.x,y:r.y,width:Math.min(r.width,Math.max(32,(r.label??r.id).length*8+20)),height:24+(r.umlDetails?.length??0)*14}])];
+ const occupied:Box[]=[...graph.nodes,...graph.regions.flatMap(r=>[{x:r.x,y:r.y,width:Math.min(r.width,Math.max(32,Math.max((r.label??r.id).length,...(r.umlDetails??[]).map(s=>s.length))*8+20)),height:24+(r.umlDetails?.length??0)*14}])];
  const result=new Map<string,Point>();
  for(const {edge,points} of edges){if(!edge.label)continue;const w=Math.max(16,Array.from(edge.label).reduce((sum,c)=>sum+(c.charCodeAt(0)>255?12:7),0)+10),h=17;
  const segments=points.slice(1).map((b,i)=>({a:points[i],b,length:Math.hypot(b.x-points[i].x,b.y-points[i].y)})).filter(s=>s.length>0).sort((a,b)=>b.length-a.length);

@@ -14,6 +14,14 @@ function clonePoint(p: Point): Point {
   return { x: p.x, y: p.y };
 }
 
+function constrainOrthogonal(doc:StateMachineDocument,node:StateNode,creating=false):boolean {
+  const r=doc.regions.find(r=>r.id===node.regionId&&r.umlKind==='region');
+  if(!r||!doc.regions.some(p=>p.id===r.parentId&&p.umlKind==='composite')||doc.regions.filter(s=>s.parentId===r.parentId&&s.umlKind==='region').length<2)return false;
+  if(node.width>r.width||node.height>r.height){if(creating)throw Error('Node does not fit in orthogonal region');return true;}
+  node.x=Math.max(r.x,Math.min(r.x+r.width-node.width,node.x));
+  node.y=Math.max(r.y,Math.min(r.y+r.height-node.height,node.y));
+  return true;
+}
 function cloneDocument(doc: StateMachineDocument): StateMachineDocument {
   return {
     schemaVersion: doc.schemaVersion,
@@ -21,6 +29,7 @@ function cloneDocument(doc: StateMachineDocument): StateMachineDocument {
     nodes: doc.nodes.map((n) => ({ ...n, ...(n.umlDetails ? {umlDetails:[...n.umlDetails]} : {}) })),
     edges: doc.edges.map((e) => ({
       ...e,
+      ...(e.umlTriggers?{umlTriggers:[...e.umlTriggers]}:{}),
       waypoints: e.waypoints.map(clonePoint),
     })),
     regions: doc.regions.map((r) => ({
@@ -98,7 +107,7 @@ export function moveNode(
     target.x = x;
     target.y = y;
     if(boundaryOwner(target,next.regions)) Object.assign(target,snapBoundary(target,next.regions));
-    else ensureEnclosingRegions(next, target.regionId, target);
+    else if(!constrainOrthogonal(next,target)) ensureEnclosingRegions(next, target.regionId, target);
     return next;
   }
 
@@ -161,7 +170,7 @@ export function addNode(
   };
   next.nodes.push(created);
   if(boundaryOwner(created,next.regions)) Object.assign(created,snapBoundary(created,next.regions));
-  else ensureEnclosingRegions(next, created.regionId, created);
+  else if(!constrainOrthogonal(next,created,true)) ensureEnclosingRegions(next, created.regionId, created);
   return next;
 }
 
