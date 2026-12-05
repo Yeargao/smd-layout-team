@@ -44,7 +44,7 @@ export function mountEditor(containerEl, initialModel, options = {}) {
   banner.hidden = true;
   containerEl.appendChild(banner);
 
-  const svg = svgEl("svg", { class: "dsd-svg-canvas" });
+  const svg = svgEl("svg", { class: "dsd-svg-canvas", 'aria-label':'Sequence Diagram canvas' });
   containerEl.appendChild(svg);
 
   const contextMenu = createContextMenu(containerEl, {
@@ -59,11 +59,9 @@ export function mountEditor(containerEl, initialModel, options = {}) {
   const modal = createInteractionModal(containerEl);
 
   function getSvgPoint(clientX, clientY) {
-    const rect = svg.getBoundingClientRect();
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top,
-    };
+    const matrix=svg.getScreenCTM();
+    if(matrix){const point=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());return {x:point.x,y:point.y};}
+    const rect=svg.getBoundingClientRect();return {x:clientX-rect.left,y:clientY-rect.top};
   }
 
   function cancelDrawMode() {
@@ -431,6 +429,11 @@ export function mountEditor(containerEl, initialModel, options = {}) {
   render();
 
   return {
+    setDrawMode(type){
+      if(type!=='ignore'&&type!=='consider'){cancelDrawMode();return;}
+      drawModeType=type;svg.classList.add('dsd-crosshair');banner.textContent='Draw '+type+' block (Esc to cancel)';banner.hidden=false;
+    },
+    fit(){const w=Number(svg.getAttribute('width')),h=Number(svg.getAttribute('height'));const scale=Math.min(1,containerEl.clientWidth/w,containerEl.clientHeight/h);if(scale>0){svg.style.width=(w*scale)+'px';svg.style.height=(h*scale)+'px';containerEl.scrollTo(0,0);}},
     getModel() {
       return cloneModel(state);
     },
