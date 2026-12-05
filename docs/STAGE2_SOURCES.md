@@ -7,3 +7,6 @@ Real sources inspected on 2026-12-06 Taiwan time:
 - State Machine: accepted M/N source baseline as documented in UPSTREAM.md.
 
 The workspace is a provisional integration of actual functional sources, not an assertion that JK and QT have handed over or approved their final editors. Confirm official source revisions, permissions, missing static rendering features and cross-group acceptance before FINAL. No fabricated team contribution or approval.
+
+## Common workspace
+The React shell preserves M's state editor and adds a candidate Activity adapter using its native model/layout and common SVG shapes, plus Group K's mounted native sequence editor (with cleanup and scale-aware coordinates). The UI provides common file import/save/load/auto-layout/fit controls and retains independent edits during diagram switches. Activity supports node/edge/lane creation, node dragging, lane ordering, edge segment editing and route reset. Sequence retains lifeline/message/fragment editing and ignore/consider controls. The original standalone Activity server and all advanced controls were not copied; the original group-native static+dynamic final versions are not confirmed. Do not present this preview as a formal JK/QT handoff.

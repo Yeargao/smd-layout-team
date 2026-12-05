@@ -43,5 +43,21 @@ try{
   await page.screenshot({path:`browser-evidence/smd-${width}.png`,fullPage:true});
   console.log('Responsive viewport passed: '+width);
  }
+ await page.setViewportSize({width:1440,height:900});
+ const stateEntry=await page.locator('[data-node-id="entry"] circle').getAttribute('cx');
+ await page.getByRole('button',{name:'Activity',exact:true}).click();
+ let pane=page.locator('.workspace-pane:not([hidden])');
+ await pane.locator('[data-activity-node="login"]').waitFor();
+ assert.equal(await pane.locator('[data-activity-node]').count(),6);
+ const activityNode=pane.locator('[data-activity-node="login"] rect').first();const activityBefore=await activityNode.getAttribute('y');const ab=await activityNode.boundingBox();assert.ok(ab);await page.mouse.move(ab.x+ab.width/2,ab.y+ab.height/2);await page.mouse.down();await page.mouse.move(ab.x+ab.width/2,ab.y+ab.height/2+16,{steps:5});await page.mouse.up();const activityAfter=await activityNode.getAttribute('y');assert.notEqual(activityBefore,activityAfter);
+ const adl=page.waitForEvent('download');await pane.getByRole('button',{name:'Save JSON',exact:true}).click();const ad=await adl;const adata=JSON.parse(await readFile(await ad.path(),'utf8'));
+ await pane.locator('input[aria-label="Load Saved JSON"]').setInputFiles({name:'activity.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(adata))});await pane.getByRole('status').filter({hasText:'Activity restored'}).waitFor();assert.equal(await activityNode.getAttribute('y'),activityAfter);
+ await page.getByRole('button',{name:'Sequence',exact:true}).click();pane=page.locator('.workspace-pane:not([hidden])');await pane.locator('.dsd-lifeline').first().waitFor();assert.equal(await pane.locator('.dsd-lifeline').count(),6);assert.equal(await pane.locator('.dsd-message').count(),6);
+ const line=pane.locator('.dsd-lifeline-box').first();const beforeX=await line.getAttribute('x');const lb=await line.boundingBox();assert.ok(lb);await page.mouse.move(lb.x+lb.width/2,lb.y+lb.height/2);await page.mouse.down();await page.mouse.move(lb.x+lb.width/2+18,lb.y+lb.height/2,{steps:5});await page.mouse.up();const afterX=await line.getAttribute('x');assert.notEqual(afterX,beforeX);
+ const sdl=page.waitForEvent('download');await pane.getByRole('button',{name:'Save JSON',exact:true}).click();const sd=await sdl;const sdata=JSON.parse(await readFile(await sd.path(),'utf8'));await pane.locator('input[aria-label="Load Saved JSON"]').setInputFiles({name:'sequence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sdata))});await pane.getByRole('status').filter({hasText:'Sequence loaded'}).waitFor();assert.equal(await line.getAttribute('x'),afterX);
+ for(const diagram of ['Activity','Sequence']){await page.getByRole('button',{name:diagram,exact:true}).click();pane=page.locator('.workspace-pane:not([hidden])');for(const width of [320,360,390,768,1024,1280,1440]){await page.setViewportSize({width,height:900});await pane.getByRole('button',{name:'符合畫面'}).click();const dim=await page.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth}));assert.ok(dim.doc<=dim.width+1,diagram+' overflow at '+width);await page.screenshot({path:'browser-evidence/'+diagram.toLowerCase()+'-'+width+'.png',fullPage:true});}console.log(diagram+' 7 viewport widths passed');}
+ await page.getByRole('button',{name:'Activity',exact:true}).click();assert.equal(await page.locator('.workspace-pane:not([hidden]) [data-activity-node="login"] rect').first().getAttribute('y'),activityAfter);
+ await page.getByRole('button',{name:'State Machine',exact:true}).click();assert.equal(await page.locator('[data-node-id="entry"] circle').getAttribute('cx'),stateEntry);
+ console.log('Shared workspace passed: real Activity and Sequence render, drag, save/load and tab persistence');
  assert.deepEqual(errors,[]);console.log('Browser flow passed: import, drag, collapse/expand, save/load, diagnostics, 7 viewport widths');
 }finally{if(browser)await browser.close();server.kill();}
