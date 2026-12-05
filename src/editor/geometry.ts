@@ -1,4 +1,5 @@
 /** Pure drawing geometry: no React, no document mutation. */
+import { umlOutlineRatio } from './umlGeometry';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode } from '../types/graph';
 
 /** screen = world * scale + (x, y) */
@@ -78,7 +79,7 @@ export function clipToOutline(node: VisibleNode, toward: Point): Point {
   const ratio =
     node.kind === 'collapsed-region'
       ? (node.radius ?? node.width / 2) / Math.hypot(dx, dy)
-      : Math.min(node.width / 2 / Math.abs(dx), node.height / 2 / Math.abs(dy));
+      : umlOutlineRatio(node, dx, dy);
   // ratio >= 1: `toward` is inside the node, so there is no outline to stop at.
   return ratio >= 1 ? center : { x: center.x + dx * ratio, y: center.y + dy * ratio };
 }

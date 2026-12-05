@@ -101,6 +101,7 @@ export function projectVisibleGraph(doc: StateMachineDocument): VisibleGraph {
       id: node.id,
       label: node.label,
       kind: 'state',
+      ...(node.umlKind ? { umlKind: node.umlKind } : {}),
       x: node.x,
       y: node.y,
       width: node.width,

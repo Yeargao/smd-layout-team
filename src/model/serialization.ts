@@ -1,3 +1,5 @@
+import { UML_KINDS, type UmlKind } from '../types/graph';
+import { umlSize } from '../editor/umlGeometry';
 import type {
   ExternalGraphInput,
   Point,
@@ -10,6 +12,12 @@ import type {
 const DEFAULT_NODE_WIDTH = 120;
 const DEFAULT_NODE_HEIGHT = 50;
 const DEFAULT_COLLAPSED_RADIUS = 36;
+
+function parseUmlKind(value: unknown): UmlKind | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !UML_KINDS.includes(value as UmlKind)) throw new Error('Invalid UML node kind: ' + String(value));
+  return value as UmlKind;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -162,13 +170,16 @@ export function importExternalGraph(
       throw new Error(`Node ${id} references unknown region: ${regionId}`);
     }
 
+    const umlKind = parseUmlKind(rec.umlKind);
+    const size = umlSize(umlKind);
     return {
       id,
+      ...(umlKind ? { umlKind } : {}),
       label: typeof rec.label === 'string' ? rec.label : id,
       x: 0,
       y: 0,
-      width: isFiniteNumber(rec.width) && rec.width > 0 ? rec.width : DEFAULT_NODE_WIDTH,
-      height: isFiniteNumber(rec.height) && rec.height > 0 ? rec.height : DEFAULT_NODE_HEIGHT,
+      width: isFiniteNumber(rec.width) && rec.width > 0 ? rec.width : (umlKind ? size.width : DEFAULT_NODE_WIDTH),
+      height: isFiniteNumber(rec.height) && rec.height > 0 ? rec.height : (umlKind ? size.height : DEFAULT_NODE_HEIGHT),
       regionId,
       isUserCreated: false,
     };
@@ -356,8 +367,10 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       throw new Error(`Node ${n.id} references unknown regionId: ${regionId}`);
     }
 
+    const umlKind = parseUmlKind(n.umlKind);
     return {
       id: n.id,
+      ...(umlKind ? { umlKind } : {}),
       label: typeof n.label === 'string' ? n.label : undefined,
       x: n.x,
       y: n.y,

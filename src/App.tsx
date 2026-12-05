@@ -102,6 +102,8 @@ export function App() {
         presetNames={presets.map((preset) => preset.name)}
         hasDocument={doc !== null}
         mode={editor.mode}
+        umlKind={editor.umlKind}
+        onUmlKindChange={editor.setUmlKind}
         onLoadPreset={loadPreset}
         onImportExternal={(file) => openFile('匯入外部 JSON', file, openExternalGraph)}
         onSave={save}

@@ -1,6 +1,7 @@
 /** SVG rendering of a VisibleGraph. Stateless: all behaviour comes in through `handlers`. */
 import type { MouseEvent, PointerEvent, Ref } from 'react';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode, VisibleRegion } from '../types/graph';
+import { UmlSymbol, TransitionLabel } from './UmlSymbol';
 import { boxCenter, drawEdges, polylinePath, type Viewport } from './geometry';
 import type { Mode, Selection } from './useDiagramInteraction';
 
@@ -51,7 +52,7 @@ function ArrowHead({ id }: { id: string }) {
       markerUnits="userSpaceOnUse"
       orient="auto"
     >
-      <path d="M0 0 L10 5 L0 10 Z" />
+      <path d="M1 1 L9 5 L1 9" fill="none" strokeWidth={1.5} strokeLinejoin="round" />
     </marker>
   );
 }
@@ -117,6 +118,7 @@ export function DiagramCanvas({
               <path className="edge-line" d={path} markerEnd={`url(#${selected ? 'arrow-selected' : 'arrow'})`} />
               {/* Wide invisible stroke so thin lines are easy to hit at any zoom. */}
               <path className="edge-hit" d={path} strokeWidth={14 / viewport.scale} />
+              {edge.label && <TransitionLabel points={points} label={edge.label} />}
             </g>
           );
         })}
@@ -135,6 +137,7 @@ export function DiagramCanvas({
                 pendingSource === node.id && 'pending',
               )}
               data-node-id={node.id}
+              data-kind={node.kind === 'collapsed-region' ? node.kind : node.umlKind ?? 'state'}
               onPointerDown={(event) => handlers.onNodePointerDown(event, node)}
               onContextMenu={(event) => handlers.onNodeContextMenu(event, node)}
             >
@@ -150,12 +153,7 @@ export function DiagramCanvas({
                   </text>
                 </>
               ) : (
-                <>
-                  <rect x={node.x} y={node.y} width={node.width} height={node.height} rx={8} />
-                  <text x={center.x} y={center.y}>
-                    {label}
-                  </text>
-                </>
+                <UmlSymbol node={node} />
               )}
             </g>
           );

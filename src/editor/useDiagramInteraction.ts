@@ -3,7 +3,7 @@
  * through `backend` or ./editorActions; nothing here ever runs a layout.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Point, StateMachineDocument, VisibleGraph } from '../types/graph';
+import type { Point, StateMachineDocument, VisibleGraph, UmlKind } from '../types/graph';
 import { backend } from './backend';
 import type { CanvasHandlers } from './DiagramCanvas';
 import { createState, createTransition, dragNode, insertAt, removeAt, replaceAt } from './editorActions';
@@ -52,6 +52,7 @@ export function useDiagramInteraction(
   const [isDragging, setIsDragging] = useState(false);
   const [viewport, setViewport] = useState<Viewport>({ x: 0, y: 0, scale: 1 });
   const [mode, setModeState] = useState<Mode>('select');
+  const [umlKind, setUmlKind] = useState<UmlKind>('state');
   const [pendingSource, setPendingSource] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [menu, setMenu] = useState<ContextMenu | null>(null);
@@ -194,7 +195,7 @@ export function useDiagramInteraction(
       if (event.button !== 0) return;
       setMenu(null);
       if (mode === 'add-state' && doc) {
-        const created = createState(doc, screenToWorld(viewport, canvasPoint(event)));
+        const created = createState(doc, screenToWorld(viewport, canvasPoint(event)), umlKind);
         setDoc(created.doc);
         setSelection({ type: 'node', id: created.id });
         setMode('select');
@@ -306,6 +307,8 @@ export function useDiagramInteraction(
     mode,
     setMode,
     pendingSource,
+    umlKind,
+    setUmlKind,
     selection,
     menu,
     runMenuAction,

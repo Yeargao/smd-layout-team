@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
+import { UML_KINDS, type UmlKind } from '../types/graph';
 import type { Mode } from '../editor/useDiagramInteraction';
 
 export interface ToolbarProps {
   presetNames: string[];
   hasDocument: boolean;
   mode: Mode;
+  umlKind: UmlKind;
+  onUmlKindChange: (kind: UmlKind) => void;
   onLoadPreset: (index: number) => void;
   onImportExternal: (file: File) => void;
   onSave: () => void;
@@ -68,6 +71,9 @@ export function Toolbar(props: ToolbarProps) {
         </button>
       </div>
       <div className="toolbar-group">
+        <select aria-label="UML node type" value={props.umlKind} onChange={(event) => props.onUmlKindChange(event.target.value as UmlKind)}>
+          {UML_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+        </select>
         <button
           type="button"
           aria-pressed={props.mode === 'add-state'}

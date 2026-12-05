@@ -11,7 +11,11 @@ export interface Point {
   y: number;
 }
 
+export const UML_KINDS = ['state', 'submachine', 'initial', 'final', 'choice', 'junction', 'fork', 'join', 'shallowHistory', 'deepHistory', 'entryPoint', 'exitPoint', 'terminate'] as const;
+export type UmlKind = (typeof UML_KINDS)[number];
+
 export interface StateNode {
+  umlKind?: UmlKind;
   id: string;
   label?: string;
   x: number;
@@ -58,6 +62,7 @@ export interface StateMachineDocument {
 
 /** Standard external input format (from upstream groups, before initial layout). */
 export interface ExternalNodeInput {
+  umlKind?: UmlKind;
   id: string;
   label?: string;
   regionId?: string | null;
@@ -89,6 +94,7 @@ export interface ExternalGraphInput {
 
 /** Visible projection types rendered by the Interactive Editor. */
 export interface VisibleNode {
+  umlKind?: UmlKind;
   id: string;
   label?: string;
   kind: 'state' | 'collapsed-region';

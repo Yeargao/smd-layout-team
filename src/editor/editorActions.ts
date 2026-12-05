@@ -1,9 +1,10 @@
 /** Document edits the UI performs. Pure functions over the §4 contract. */
-import type { Point, StateMachineDocument } from '../types/graph';
+import { umlSize } from './umlGeometry';
+import type { Point, StateMachineDocument, UmlKind } from '../types/graph';
 import { backend } from './backend';
 import { bentMidpoint, boxCenter, boxContains, selfLoopWaypoints } from './geometry';
 
-const NEW_NODE_SIZE = { width: 120, height: 50 };
+
 
 export interface Created {
   doc: StateMachineDocument;
@@ -25,14 +26,16 @@ function regionAt(doc: StateMachineDocument, point: Point): string | null {
 }
 
 /** A new state centered on `center`, joining whatever region it was dropped into. */
-export function createState(doc: StateMachineDocument, center: Point): Created {
+export function createState(doc: StateMachineDocument, center: Point, umlKind: UmlKind = 'state'): Created {
+  const NEW_NODE_SIZE = umlSize(umlKind);
   const n = unusedNumber(doc, 'user-state-');
   const id = `user-state-${n}`;
   const x = center.x - NEW_NODE_SIZE.width / 2;
   const y = center.y - NEW_NODE_SIZE.height / 2;
   const added = backend.addNode(doc, {
     id,
-    label: `State ${n}`,
+    label: umlKind === 'state' ? `State ${n}` : umlKind === 'submachine' ? `Submachine ${n}` : '',
+    ...(umlKind === 'state' ? {} : { umlKind }),
     x,
     y,
     ...NEW_NODE_SIZE,
