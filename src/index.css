@@ -322,3 +322,5 @@ button:disabled {
 .toolbar select { max-width:100%; }
 button:focus-visible, select:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 @media(max-width:768px){ .app-shell{height:auto;min-height:100dvh;} .app-main{flex:auto;} .canvas-area{height: max(300px, 44vh); flex:auto;} .metrics-panel{max-height:unset;} .toolbar-group{border:0;} .status-bar{overflow-wrap:anywhere;} }
+
+.inspection-panel{width:280px;flex-shrink:0;overflow:auto;border-left:1px solid #e5e7eb;}.inspection-panel .metrics-panel{width:100%;border:0;overflow:visible}.uml-diagnostics{padding:0.75rem 1rem;font-size:.85rem;overflow-wrap:anywhere}.uml-diagnostics li{margin:.35rem 0}.pending-composite{fill:#1d4ed8!important;text-decoration:underline;}@media(max-width:768px){.inspection-panel{width:100%;border-left:0;border-top:1px solid #e5e7eb;}}

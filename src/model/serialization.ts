@@ -236,6 +236,8 @@ export function importExternalGraph(
       source: e.source,
       target: e.target,
       label: typeof e.label === 'string' ? e.label : undefined,
+      ...(e.umlTriggers===undefined?{}:{umlTriggers:parseDetails(e.umlTriggers)}),
+      ...Object.fromEntries(['umlGuard','umlEffect','umlRegionId'].flatMap(k=>{const val=e[k];if(val===undefined)return [];if(typeof val!=='string')throw Error('Invalid '+k);return [[k,val]];})),
       waypoints: [],
       isUserCreated: false,
     };
@@ -423,6 +425,8 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       source: e.source,
       target: e.target,
       label: typeof e.label === 'string' ? e.label : undefined,
+      ...(e.umlTriggers===undefined?{}:{umlTriggers:parseDetails(e.umlTriggers)}),
+      ...Object.fromEntries(['umlGuard','umlEffect','umlRegionId'].flatMap(k=>{const val=e[k];if(val===undefined)return [];if(typeof val!=='string')throw Error('Invalid '+k);return [[k,val]];})),
       waypoints: e.waypoints.map((wp, wIdx) =>
         parsePoint(wp, `edge ${e.id}.waypoints[${wIdx}]`),
       ),
