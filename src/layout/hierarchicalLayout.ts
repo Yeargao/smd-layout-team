@@ -144,10 +144,11 @@ export function layoutHierarchy(doc: StateMachineDocument, settings: LayoutSetti
     const ancestors = new Set([...nodeChains.get(edge.source)!, ...nodeChains.get(edge.target)!]);
     const source = absolute.get(endpointKey(edge.source))!;
     const target = absolute.get(endpointKey(edge.target))!;
+    const insideEndpoint = (scope: Scope) => chain(scope).some(id => id === edge.source || id === edge.target);
     const blockers = [
-      ...doc.nodes.filter((node) => node.id !== edge.source && node.id !== edge.target)
+      ...doc.nodes.filter((node) => node.id !== edge.source && node.id !== edge.target && !insideEndpoint(knownScope(node.regionId)))
         .map((node) => absolute.get(nodeKey(node.id))!),
-      ...doc.regions.filter((region) => !ancestors.has(region.id) && region.id !== edge.source && region.id !== edge.target).map((region) => absolute.get(regionKey(region.id))!),
+      ...doc.regions.filter((region) => !ancestors.has(region.id) && region.id !== edge.source && region.id !== edge.target && !insideEndpoint(knownScope(region.parentId))).map((region) => absolute.get(regionKey(region.id))!),
     ];
     const geometry = { source, target, guides, blockers, bounds: { ...offset, width: layout.width, height: layout.height } };
     const lane = { feedback: feedbackLanes.get(edge.id), parallel: parallelLanes.get(edge.id)! };

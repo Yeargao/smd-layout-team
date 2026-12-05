@@ -10,7 +10,7 @@ import { adaptPrettyModel } from '../../src/model/prettyAdapter';
 describe('native Pretty model integration',()=>{
   it('preserves every source edge, including composite state endpoints, in the dynamic layout and saved document',()=>{
     const {doc}=openExternalGraph(JSON.stringify(nested));
-    expect(doc.nodes).toHaveLength(11);
+    expect(doc.nodes.map(n=>n.id).sort()).toEqual(['start','end','control-start','control-end','motion-start','move','motion-end','calibration-start','calibrate','calibration-end','monitor-start','sample','monitor-end'].sort());
     expect(doc.regions.filter(r=>r.umlKind==='composite').map(r=>r.id)).toEqual(['operating','control']);
     expect(doc.edges).toHaveLength(10);
     expect(doc.edges.find(e=>e.id==='begin')).toMatchObject({source:'start',target:'operating'});
