@@ -12,3 +12,7 @@ Select `uml-symbols.json` and Load Preset. Choose a UML node type, then 新增�
 Stage 2 requires the actual JK and QT repositories and coordination. It is not yet implemented.
 
 Native Pretty model files (`schemaVersion: 0.1.0-draft`) can be imported using Import External JSON. The original Pretty layout file is not imported: M computes the initial layout, then Save JSON preserves it. Click a composite header in Add Transition mode to use its actual ID as an endpoint. Real upstream examples are in `fixtures/pretty/`.
+
+To retain imported coordinates, choose Import Pretty Pair and select both nested-orthogonal.smd.json and nested-orthogonal.layout.json from fixtures/pretty. The live editor recalculates label positions and arrow attachments. UML diagnostics are advisory and do not discard incomplete work.
+
+Browser smoke: `npm install --prefix .browser-test --no-save --package-lock=false playwright@1.56.1`, `.browser-test/node_modules/.bin/playwright install chromium`, `npm run build`, `node scripts/browser-smoke.mjs`.

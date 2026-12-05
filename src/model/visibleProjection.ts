@@ -1,3 +1,4 @@
+import { snapBoundary } from './boundary';
 import type {
   RegionNode,
   StateMachineDocument,
@@ -99,14 +100,15 @@ export function projectVisibleGraph(doc: StateMachineDocument): VisibleGraph {
       continue;
     }
 
+    const snapped = snapBoundary(node,doc.regions);
     visibleNodes.push({
       id: node.id,
       label: node.label,
       kind: 'state',
       ...(node.umlKind ? { umlKind: node.umlKind } : {}),
       ...(node.umlDetails ? { umlDetails: [...node.umlDetails] } : {}),
-      x: node.x,
-      y: node.y,
+      x: snapped.x,
+      y: snapped.y,
       width: node.width,
       height: node.height,
       regionId: node.regionId,

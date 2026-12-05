@@ -10,6 +10,7 @@ export interface ToolbarProps {
   onUmlKindChange: (kind: UmlKind) => void;
   onLoadPreset: (index: number) => void;
   onImportExternal: (file: File) => void;
+  onImportPrettyPair: (files: File[]) => void;
   onSave: () => void;
   onLoadSaved: (file: File) => void;
   onAutoLayout: () => void;
@@ -41,6 +42,7 @@ function FileButton({ label, onFile }: { label: string; onFile: (file: File) => 
 }
 
 export function Toolbar(props: ToolbarProps) {
+  const pairInput=useRef<HTMLInputElement>(null);
   const [preset, setPreset] = useState(0);
   const toggle = (mode: Mode) => props.onModeChange(props.mode === mode ? 'select' : mode);
 
@@ -58,6 +60,8 @@ export function Toolbar(props: ToolbarProps) {
           Load Preset
         </button>
         <FileButton label="Import External JSON" onFile={props.onImportExternal} />
+        <button type="button" onClick={()=>pairInput.current?.click()}>Import Pretty Pair</button>
+        <input ref={pairInput} type="file" accept=".json,application/json" multiple hidden aria-label="Import Pretty Pair" onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value="";if(files.length)props.onImportPrettyPair(files);}} />
       </div>
       <div className="toolbar-group">
         <button type="button" onClick={props.onSave} disabled={!props.hasDocument}>

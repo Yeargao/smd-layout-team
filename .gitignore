@@ -20,3 +20,6 @@ Thumbs.db
 .venv*
 __pycache__/
 *.pyc
+
+.browser-test/
+browser-evidence/

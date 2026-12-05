@@ -66,7 +66,7 @@ export function adaptPrettyModel(value:unknown): ExternalGraphInput|null {
       }
     }
     for(const rawEdge of arr(r.transitions)){
-      const e=record(rawEdge);out.edges.push({id:id(e),source:str(e.sourceId),target:str(e.targetId),label:label(e)});
+      const e=record(rawEdge);out.edges.push({id:id(e),source:str(e.sourceId),target:str(e.targetId),label:label(e),umlRegionId:rid,...(e.triggers===undefined?{}:{umlTriggers:arr(e.triggers).map(str)}),...(e.guard===undefined?{}:{umlGuard:str(e.guard)}),...(e.effect===undefined?{}:{umlEffect:str(e.effect)})});
     }
   }
   const roots=arr(model.regions);if(!roots.length)throw new Error('Pretty SMD has no regions');

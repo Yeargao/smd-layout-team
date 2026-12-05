@@ -1,6 +1,7 @@
 /** SVG rendering of a VisibleGraph. Stateless: all behaviour comes in through `handlers`. */
 import type { MouseEvent, PointerEvent, Ref } from 'react';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode, VisibleRegion } from '../types/graph';
+import { placeTransitionLabels } from './labelPlacement';
 import { orthogonalSeparators } from './orthogonalSeparators';
 import { compositeEndpoint } from '../model/visibleEndpoints';
 import { UmlSymbol, TransitionLabel } from './UmlSymbol';
@@ -70,6 +71,7 @@ export function DiagramCanvas({
 }: DiagramCanvasProps) {
   const edges = drawEdges(graph);
   const separators = orthogonalSeparators(graph.regions);
+  const labelPositions=placeTransitionLabels(graph,edges);
   const selectedEdge = selection?.type === 'edge' ? edges.find((item) => item.edge.id === selection.id) : undefined;
   const showHandles = mode === 'select' && selectedEdge && !selectedEdge.edge.isRedirected;
 
@@ -77,6 +79,7 @@ export function DiagramCanvas({
     <svg
       ref={svgRef}
       className={`diagram-canvas mode-${mode}`}
+      aria-label="State Machine Diagram canvas"
       onPointerDown={handlers.onBackgroundPointerDown}
       onContextMenu={handlers.onBackgroundContextMenu}
     >
@@ -124,7 +127,7 @@ export function DiagramCanvas({
               <path className="edge-line" d={path} markerEnd={`url(#${selected ? 'arrow-selected' : 'arrow'})`} />
               {/* Wide invisible stroke so thin lines are easy to hit at any zoom. */}
               <path className="edge-hit" d={path} strokeWidth={14 / viewport.scale} />
-              {edge.label && <TransitionLabel points={points} label={edge.label} />}
+              {edge.label && <TransitionLabel points={points} label={edge.label} position={labelPositions.get(edge.id)} />}
             </g>
           );
         })}

@@ -72,8 +72,10 @@ export function createTransition(doc: StateMachineDocument, sourceId: string, ta
 export function dragNode(doc: StateMachineDocument, nodeId: string, x: number, y: number): StateMachineDocument {
   const node = doc.nodes.find((item) => item.id === nodeId);
   if (!node) return doc;
-  const dx = x - node.x;
-  const dy = y - node.y;
+  const moved=backend.moveNode(doc,nodeId,x,y);
+  const actual=moved.nodes.find(n=>n.id===nodeId)!;
+  const dx = actual.x - node.x;
+  const dy = actual.y - node.y;
   return doc.edges
     .filter((edge) => edge.source === nodeId && edge.target === nodeId && edge.waypoints.length > 0)
     .reduce(
@@ -83,7 +85,7 @@ export function dragNode(doc: StateMachineDocument, nodeId: string, x: number, y
           edge.id,
           edge.waypoints.map((point) => ({ x: point.x + dx, y: point.y + dy })),
         ),
-      backend.moveNode(doc, nodeId, x, y),
+      moved,
     );
 }
 

@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { umlDiagnostics } from './model/umlDiagnostics';
 import { backend } from './editor/backend';
 import { DiagramCanvas } from './editor/DiagramCanvas';
 import { openPreset, presets } from './editor/presets';
 import {
   openExternalGraph,
+  openPrettyFiles,
   openSavedDocument,
   runAutoLayout,
   trackLatestRequest,
@@ -68,6 +70,15 @@ export function App() {
     );
   };
 
+  const openPair = (files: File[]) => {
+    const isLatest=startOpenRequest();
+    Promise.all(files.map(f=>f.text())).then(texts=>{if(!isLatest())return;open('匯入 Pretty 配對',()=>{
+      if(texts.length!==2)throw Error('請同時選擇 model 與 layout JSON');
+      const i=texts.findIndex(t=>{try{return typeof JSON.parse(t).modelId==='string';}catch{return false;}});
+      if(i<0)throw Error('找不到 layout JSON');return openPrettyFiles(texts[1-i],texts[i]);
+    });},e=>{if(isLatest())fail('匯入 Pretty 配對',e);});
+  };
+
   const loadPreset = (index: number) => {
     startOpenRequest(); // any file still being read is now out of date
     open('載入範例', () => openPreset(presets[index]));
@@ -84,6 +95,7 @@ export function App() {
     notify(`已匯出 ${SAVE_FILE_NAME}。`);
   };
 
+  const diagnostics=useMemo(()=>doc&&!editor.isDragging?umlDiagnostics(doc):[],[doc,editor.isDragging]);
   const modeHint =
     editor.mode === 'add-state'
       ? '點畫布放置新狀態（Esc 取消）'
@@ -106,6 +118,7 @@ export function App() {
         onUmlKindChange={editor.setUmlKind}
         onLoadPreset={loadPreset}
         onImportExternal={(file) => openFile('匯入外部 JSON', file, openExternalGraph)}
+        onImportPrettyPair={openPair}
         onSave={save}
         onLoadSaved={(file) => openFile('載入儲存檔', file, openSavedDocument)}
         onAutoLayout={() => doc && open('自動排版', () => runAutoLayout(doc))}
@@ -132,7 +145,7 @@ export function App() {
             </div>
           )}
         </section>
-        <MetricsPanel current={metrics} comparison={comparison} />
+        <aside className="inspection-panel"><MetricsPanel current={metrics} comparison={comparison} />{doc&&<details className="uml-diagnostics"><summary>UML diagnostics ({diagnostics.length})</summary>{diagnostics.length===0?<p>No detected issues</p>:<ul>{diagnostics.map((d,i)=><li key={i}><strong>{d.severity}: {d.id}</strong> — {d.message}</li>)}</ul>}</details>}</aside>
       </main>
       <footer className="status-bar">
         <span role="status" className={status.isError ? 'error' : undefined}>

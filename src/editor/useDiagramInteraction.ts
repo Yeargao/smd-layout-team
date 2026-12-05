@@ -195,10 +195,9 @@ export function useDiagramInteraction(
       if (event.button !== 0) return;
       setMenu(null);
       if (mode === 'add-state' && doc) {
-        const created = createState(doc, screenToWorld(viewport, canvasPoint(event)), umlKind);
-        setDoc(created.doc);
-        setSelection({ type: 'node', id: created.id });
-        setMode('select');
+        try { const created = createState(doc, screenToWorld(viewport, canvasPoint(event)), umlKind);
+          setDoc(created.doc);setSelection({ type: 'node', id: created.id });setMode('select');
+        } catch (error) { notify(error instanceof Error ? error.message : String(error)); }
         return;
       }
       setSelection(null);

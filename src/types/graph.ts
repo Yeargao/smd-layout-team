@@ -28,6 +28,10 @@ export interface StateNode {
 }
 
 export interface TransitionEdge {
+  umlTriggers?: string[];
+  umlGuard?: string;
+  umlEffect?: string;
+  umlRegionId?: string;
   id: string;
   source: string;
   target: string;
@@ -75,6 +79,10 @@ export interface ExternalNodeInput {
 }
 
 export interface ExternalEdgeInput {
+  umlTriggers?: string[];
+  umlGuard?: string;
+  umlEffect?: string;
+  umlRegionId?: string;
   id?: string;
   source: string;
   target: string;

@@ -1,4 +1,5 @@
 /** Pure drawing geometry: no React, no document mutation. */
+import { placeTransitionLabels } from './labelPlacement';
 import { visibleEndpoints } from '../model/visibleEndpoints';
 import { umlOutlineRatio } from './umlGeometry';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode } from '../types/graph';
@@ -145,8 +146,11 @@ export function drawEdges(graph: VisibleGraph): DrawnEdge[] {
 
 /** Everything "fit to view" has to show: the shapes, and the arrows along the bends they are drawn with. */
 export function contentBoxes(graph: VisibleGraph): Box[] {
-  const arrows = drawEdges(graph).flatMap(({ points }) => points.map(({ x, y }) => ({ x, y, width: 0, height: 0 })));
-  return [...graph.nodes, ...graph.regions, ...arrows];
+  const edges=drawEdges(graph);
+  const arrows = edges.flatMap(({ points }) => points.map(({ x, y }) => ({ x, y, width: 0, height: 0 })));
+  const positions=placeTransitionLabels(graph,edges);
+  const labels=edges.flatMap(({edge})=>{const p=positions.get(edge.id);const w=(edge.label?.length??0)*12+10;return p?[{x:p.x-w/2,y:p.y-17,width:w,height:17}]:[];});
+  return [...graph.nodes, ...graph.regions, ...arrows,...labels];
 }
 
 export function polylinePath(points: Point[]): string {

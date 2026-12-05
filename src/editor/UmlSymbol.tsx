@@ -24,7 +24,7 @@ export function UmlSymbol({ node }: { node: VisibleNode }) {
     {kind === 'submachine' && <g className="uml-mark"><rect x={x+w-26} y={y+h-15} width={9} height={6} rx={2} /><rect x={x+w-13} y={y+h-15} width={9} height={6} rx={2} /><path d={`M ${x+w-17} ${y+h-12} h 4`} /></g>}
   </>;
 }
-export function TransitionLabel({ points, label }: { points: Point[]; label: string }) {
+export function TransitionLabel({ points, label, position }: { points: Point[]; label: string; position?: Point }) {
   const lengths = points.slice(1).map((p,i) => Math.hypot(p.x-points[i].x,p.y-points[i].y));
   let remaining = lengths.reduce((a,b)=>a+b,0)/2;
   let mid = points[0] ?? {x:0,y:0};
@@ -34,5 +34,5 @@ export function TransitionLabel({ points, label }: { points: Point[]; label: str
     }
     remaining-=lengths[i];
   }
-  return <text className="edge-label" x={mid.x} y={mid.y-8}>{label}</text>;
+  return <text className="edge-label" x={position?.x ?? mid.x} y={position?.y ?? mid.y-8}>{label}</text>;
 }
