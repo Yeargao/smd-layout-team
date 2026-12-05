@@ -171,10 +171,10 @@ export function addEdge(
   if (doc.edges.some((e) => e.id === edge.id)) {
     throw new Error(`Duplicate edge id: ${edge.id}`);
   }
-  if (!doc.nodes.some((n) => n.id === edge.source)) {
+  if (!doc.nodes.some((n) => n.id === edge.source) && !doc.regions.some(r => r.id === edge.source && r.umlKind === 'composite')) {
     throw new Error(`Edge source node not found: ${edge.source}`);
   }
-  if (!doc.nodes.some((n) => n.id === edge.target)) {
+  if (!doc.nodes.some((n) => n.id === edge.target) && !doc.regions.some(r => r.id === edge.target && r.umlKind === 'composite')) {
     throw new Error(`Edge target node not found: ${edge.target}`);
   }
   const next = cloneDocument(doc);

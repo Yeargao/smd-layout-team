@@ -115,14 +115,16 @@ export function projectVisibleGraph(doc: StateMachineDocument): VisibleGraph {
   const visibleEdges: VisibleEdge[] = [];
 
   for (const edge of doc.edges) {
-    const srcNode = nodeMap.get(edge.source);
-    const tgtNode = nodeMap.get(edge.target);
-    if (!srcNode || !tgtNode) {
-      continue;
-    }
-
-    const srcCollapsed = findOutermostCollapsedRegion(srcNode.regionId, regionMap);
-    const tgtCollapsed = findOutermostCollapsedRegion(tgtNode.regionId, regionMap);
+    const scope = (id: string): string | null | undefined => {
+      const node = nodeMap.get(id);
+      if (node) return node.regionId;
+      const region = regionMap.get(id);
+      return region?.umlKind === 'composite' ? region.id : undefined;
+    };
+    const srcScope = scope(edge.source), tgtScope = scope(edge.target);
+    if (srcScope === undefined || tgtScope === undefined) continue;
+    const srcCollapsed = findOutermostCollapsedRegion(srcScope, regionMap);
+    const tgtCollapsed = findOutermostCollapsedRegion(tgtScope, regionMap);
 
     const displaySource = srcCollapsed ? srcCollapsed.id : edge.source;
     const displayTarget = tgtCollapsed ? tgtCollapsed.id : edge.target;

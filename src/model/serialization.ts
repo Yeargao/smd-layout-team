@@ -190,6 +190,7 @@ export function importExternalGraph(
     };
   });
 
+  const endpointIds = new Set([...nodeIds, ...regions.filter(r => r.umlKind === 'composite').map(r => r.id)]);
   const explicitEdgeIds = new Set<string>();
   for (const e of parsed.edges) {
     if (isRecord(e) && typeof e.id === 'string' && e.id) {
@@ -206,10 +207,10 @@ export function importExternalGraph(
     if (!isRecord(e) || typeof e.source !== 'string' || typeof e.target !== 'string') {
       throw new Error(`Invalid edge at index ${index}: missing source or target`);
     }
-    if (!nodeIds.has(e.source)) {
+    if (!endpointIds.has(e.source)) {
       throw new Error(`Edge at index ${index} references unknown source node: ${e.source}`);
     }
-    if (!nodeIds.has(e.target)) {
+    if (!endpointIds.has(e.target)) {
       throw new Error(`Edge at index ${index} references unknown target node: ${e.target}`);
     }
 
@@ -387,6 +388,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
     };
   });
 
+  const endpointIds = new Set([...nodeIds, ...regions.filter(r => r.umlKind === 'composite').map(r => r.id)]);
   const edgeIds = new Set<string>();
   const edges: TransitionEdge[] = parsed.edges.map((e, idx) => {
     if (
@@ -403,7 +405,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       throw new Error(`Duplicate edge id: ${e.id}`);
     }
     edgeIds.add(e.id);
-    if (!nodeIds.has(e.source) || !nodeIds.has(e.target)) {
+    if (!endpointIds.has(e.source) || !endpointIds.has(e.target)) {
       throw new Error(`Edge ${e.id} references unknown source/target node`);
     }
 

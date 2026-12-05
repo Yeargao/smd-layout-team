@@ -1,6 +1,7 @@
 /** SVG rendering of a VisibleGraph. Stateless: all behaviour comes in through `handlers`. */
 import type { MouseEvent, PointerEvent, Ref } from 'react';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode, VisibleRegion } from '../types/graph';
+import { compositeEndpoint } from '../model/visibleEndpoints';
 import { UmlSymbol, TransitionLabel } from './UmlSymbol';
 import { boxCenter, drawEdges, polylinePath, type Viewport } from './geometry';
 import type { Mode, Selection } from './useDiagramInteraction';
@@ -98,7 +99,7 @@ export function DiagramCanvas({
               rx={10}
               strokeDasharray={region.umlKind === "composite" ? undefined : "6 4"}
             />
-            <text x={region.x + 10} y={region.y + 18}>
+            <text className={region.umlKind === 'composite' && mode === 'add-transition' ? 'composite-endpoint' : undefined} onPointerDown={region.umlKind === 'composite' && mode === 'add-transition' ? event => handlers.onNodePointerDown(event, compositeEndpoint(region)) : undefined} x={region.x + 10} y={region.y + 18}>
               {region.label ?? region.id}
             </text>
           </g>
