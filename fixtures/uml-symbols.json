@@ -1,0 +1,154 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "umlKind": "initial",
+      "label": ""
+    },
+    {
+      "id": "choose",
+      "umlKind": "choice",
+      "label": "Decision"
+    },
+    {
+      "id": "fork",
+      "umlKind": "fork",
+      "label": ""
+    },
+    {
+      "id": "a",
+      "label": "Process A",
+      "regionId": "r1"
+    },
+    {
+      "id": "b",
+      "label": "Process B",
+      "regionId": "r2"
+    },
+    {
+      "id": "join",
+      "umlKind": "join",
+      "label": ""
+    },
+    {
+      "id": "final",
+      "umlKind": "final",
+      "label": ""
+    },
+    {
+      "id": "history",
+      "umlKind": "deepHistory",
+      "label": "",
+      "regionId": "r1"
+    },
+    {
+      "id": "junction",
+      "umlKind": "junction",
+      "label": ""
+    },
+    {
+      "id": "entry",
+      "umlKind": "entryPoint",
+      "label": ""
+    },
+    {
+      "id": "exit",
+      "umlKind": "exitPoint",
+      "label": ""
+    },
+    {
+      "id": "terminate",
+      "umlKind": "terminate",
+      "label": ""
+    },
+    {
+      "id": "sub",
+      "umlKind": "submachine",
+      "label": "Submachine"
+    },
+    {
+      "id": "shallow",
+      "umlKind": "shallowHistory",
+      "label": "",
+      "regionId": "r2"
+    }
+  ],
+  "regions": [
+    {
+      "id": "parallel",
+      "label": "Parallel processing",
+      "umlKind": "composite"
+    },
+    {
+      "id": "r1",
+      "label": "Region A",
+      "parentId": "parallel",
+      "umlKind": "region"
+    },
+    {
+      "id": "r2",
+      "label": "Region B",
+      "parentId": "parallel",
+      "umlKind": "region"
+    }
+  ],
+  "edges": [
+    {
+      "source": "start",
+      "target": "choose",
+      "label": "begin"
+    },
+    {
+      "source": "choose",
+      "target": "fork",
+      "label": "[ready]"
+    },
+    {
+      "source": "fork",
+      "target": "a"
+    },
+    {
+      "source": "fork",
+      "target": "b"
+    },
+    {
+      "source": "a",
+      "target": "join",
+      "label": "done A"
+    },
+    {
+      "source": "b",
+      "target": "join",
+      "label": "done B"
+    },
+    {
+      "source": "join",
+      "target": "final"
+    },
+    {
+      "source": "choose",
+      "target": "junction",
+      "label": "[else]"
+    },
+    {
+      "source": "junction",
+      "target": "sub"
+    },
+    {
+      "source": "sub",
+      "target": "terminate"
+    },
+    {
+      "source": "entry",
+      "target": "history"
+    },
+    {
+      "source": "shallow",
+      "target": "b"
+    },
+    {
+      "source": "a",
+      "target": "exit"
+    }
+  ]
+}
