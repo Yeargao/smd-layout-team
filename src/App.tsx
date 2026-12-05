@@ -14,16 +14,17 @@ import {
 import { useDiagramInteraction } from './editor/useDiagramInteraction';
 import type { LayoutComparison, LayoutMetrics, StateMachineDocument } from './types/graph';
 import { MetricsPanel } from './ui/MetricsPanel';
+import { ActivityEditor, SequenceEditor, type WorkspaceCache } from './workspace/OtherEditors';
 import { Toolbar } from './ui/Toolbar';
 
 const SAVE_FILE_NAME = 'state-machine-layout.json';
 
-export function App() {
+function StateMachineEditor({active}:{active:boolean}) {
   const [doc, setDoc] = useState<StateMachineDocument | null>(null);
   const [comparison, setComparison] = useState<LayoutComparison | null>(null);
   const [status, setStatus] = useState({ text: '載入範例或匯入 JSON 開始。', isError: false });
   const notify = useCallback((text: string) => setStatus({ text, isError: false }), []);
-  const editor = useDiagramInteraction(doc, setDoc, notify);
+  const editor = useDiagramInteraction(doc, setDoc, notify, active);
   const lastMetrics = useRef<LayoutMetrics | null>(null);
   // Defer O(E^2) metric recomputation while actively dragging so large graphs stay responsive.
   const metrics = useMemo(() => {
@@ -155,4 +156,15 @@ export function App() {
       </footer>
     </div>
   );
+}
+
+export function App(){
+  const [kind,setKind]=useState<'state'|'activity'|'sequence'>('state');
+  const cache=useRef<WorkspaceCache>({});
+  return <div className="behavioral-workspace">
+    <header className="workspace-header"><strong>Behavioral Diagram Studio</strong><nav aria-label="Diagram type">{(['state','activity','sequence'] as const).map(value=><button key={value} type="button" aria-pressed={kind===value} onClick={()=>setKind(value)}>{({state:'State Machine',activity:'Activity',sequence:'Sequence'})[value]}</button>)}</nav></header>
+    <div className="workspace-pane" hidden={kind!=='state'}><StateMachineEditor active={kind==='state'} /></div>
+    {kind==='activity'&&<div className="workspace-pane"><ActivityEditor cache={cache.current} /></div>}
+    {kind==='sequence'&&<div className="workspace-pane"><SequenceEditor cache={cache.current} /></div>}
+  </div>;
 }
